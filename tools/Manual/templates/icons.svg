@@ -1,0 +1,75 @@
+<svg class="symbols" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+  <symbol id="down" viewBox="0 0 24 24"><path d="M12 3v12m-5-5 5 5 5-5M4 15v5h16v-5"/></symbol>
+  <symbol id="book" viewBox="0 0 24 24"><path d="M12 6Q8 3 2 5v15q6-2 10 1 4-3 10-1V5Q16 3 12 6v15"/></symbol>
+  <symbol id="menu" viewBox="0 0 24 24"><path d="M3 5h18M3 12h18M3 19h18"/></symbol>
+  <symbol id="external" viewBox="0 0 24 24"><path d="M5 19 19 5M6 5h13v13"/></symbol>
+  <symbol id="expand" viewBox="0 0 24 24"><path d="M9 4H4v5m11-5h5v5M4 15v5h5m6 0h5v-5M4 4l5 5m6 6 5 5"/></symbol>
+  <symbol id="close" viewBox="0 0 24 24"><path d="m6 6 12 12M18 6 6 18"/></symbol>
+  <symbol id="arrow" viewBox="0 0 24 24"><path d="M4 12h16m-7-7 7 7-7 7"/></symbol>
+  <symbol id="box" viewBox="0 0 24 24"><path d="M12 2 2 7v10l10 5 10-5V7L12 2Zm0 20V12L2 7m10 5 10-5M7 4.5l10 5"/></symbol>
+  <symbol id="wrench" viewBox="0 0 24 24"><path d="M21.5 6.5a6 6 0 0 1-7.7 7.2l-7.4 7.4a2.5 2.5 0 0 1-3.5-3.5l7.4-7.4a6 6 0 0 1 7.2-7.7l-4 4 4 4Z"/></symbol>
+
+  <!-- Workshop drawings use the same centerlines and registration marks as the manual. -->
+  <symbol id="guides" viewBox="0 0 170 116">
+    <path d="M7 59h156M85 3v110" stroke-dasharray="8 4 2 4" opacity=".38"/>
+    <path d="M14 24v-9h9m124 0h9v9m0 68v9h-9m-124 0h-9v-9" opacity=".45"/>
+    <circle cx="85" cy="58" r="49" stroke-dasharray="2 4" opacity=".55"/>
+  </symbol>
+  <symbol id="plane" viewBox="0 0 170 116">
+    <use href="#guides" width="170" height="116"/>
+    <g transform="translate(85 57) rotate(29)">
+      <g id="wing-half">
+        <path fill="#d6e6da" d="M4-21Q39-21 56-12Q67-5 55 1Q36 9 7 10L4 16Z"/>
+        <path d="M6-17Q38-17 56-9M8 0l49-6M20-20l-1 28M37-17l-1 22M25-1v8M7-13h11v9H7zM15-21v-4m4 4v-4"/>
+        <circle cx="45" cy="-7" r="5.5" fill="#ffcf69"/><circle cx="45" cy="-7" r="2"/>
+        <path fill="#d6e6da" d="M1 29Q16 28 18 35L16 39H2Z"/><path d="M3 35h15M9 30v5"/>
+      </g>
+      <use href="#wing-half" transform="scale(-1 1)"/>
+      <path fill="#f9faf5" d="M0-49Q7-46 6-14L2 44Q0 53-2 44L-6-14Q-7-46 0-49Z"/>
+      <path fill="#ffcf69" d="M0-49Q3-48 4-42H-4Q-3-48 0-49Z"/>
+      <path d="M-20-42h40M-5-31H5M-5-22H5M0 29v16M-3 15h6"/>
+      <path d="M0-15Q6-14 0 6Q-6-14 0-15Z" fill="#346d61"/>
+    </g>
+  </symbol>
+  <symbol id="paint" viewBox="0 0 170 116">
+    <use href="#guides" width="170" height="116"/>
+    <g transform="rotate(-27 86 51)">
+      <path fill="#eaf3ed" d="M30 49h94l28 4v4l-28 4H30l-13-6Z"/>
+      <path fill="#ffcf69" d="M45 49v12H32V49ZM97 49v12H86V49Z"/>
+      <path d="M17 55H8m8-4v8m11-11v14m12-12v10m12-10v10m29-11v12m25-12v12m6-12v12m4-12v12m4-12v12m5-12v12m4-8 20 2M91 49V39m-6-1h12"/>
+      <path fill="#d6e6da" d="M61 49V43Q52 37 51 22h25q-1 15-10 21v6Z"/>
+      <ellipse cx="63.5" cy="22" rx="12.5" ry="3" fill="#ffcf69"/>
+      <path d="M57 29q1 6 5 9M89 61v13h9V61M91 74v5h5v-5m-7-5h9"/>
+    </g>
+    <path fill="#e4eee4" d="M111 66h30v4l4 5v24q-18 7-38 0V75l4-5Z"/>
+    <path fill="#ffcf69" d="M107 78q19 5 38 0v16q-19 5-38 0Z"/>
+    <path fill="#cee0d7" d="M108 57q18-5 36 0v11q-18 4-36 0Z"/>
+    <path d="M109 58q17 4 34 0m-31 2v7m4-6v7m4-6v7m4-6v7m4-7v7m4-8v7m4-8v7m4-8v7m-24 19h20m-17 4h10"/>
+  </symbol>
+  <symbol id="boxes" viewBox="0 0 170 116">
+    <use href="#guides" width="170" height="116"/>
+    <g id="kit-box">
+      <path fill="#f9faf5" d="M27 60 68 39l75 11v17l-41 22-75-12Z"/>
+      <path d="m27 60 75 12 41-22-75-11Z" fill="#e3ede4"/>
+      <path d="M102 72v17l41-22V50Z" fill="#c0d8cb"/>
+      <path d="m32 66 40 6m-40-2 22 4m24-2v8m3-7v7m4-6v7m3-7v7m2-7v7m4-6v7m15-9 24-13"/>
+    </g>
+    <use href="#kit-box" transform="translate(0 17)"/>
+    <use href="#kit-box"/>
+    <use href="#kit-box" transform="translate(5 -18)"/>
+    <path d="m32 42 75 12 41-22-75-11Z" fill="#ffcf69"/>
+    <path d="m57 41 23-5 1-8 6 1 8 5 17-1 7-2 4 1-2 3 3 2-6-1-21 2-22 8-8-2 11-6Z" fill="#f9faf5"/>
+    <path d="m33 46 38 6m-38-2 20 4"/>
+  </symbol>
+  <symbol id="drive" viewBox="0 0 170 116">
+    <use href="#guides" width="170" height="116"/>
+    <path fill="#f9faf5" d="m55 17 59 0q4 0 6 6l19 55v14q0 7-7 7H38q-7 0-7-7V78l18-55q2-6 6-6Z"/>
+    <rect x="31" y="75" width="108" height="24" rx="6" fill="#c5dbce"/>
+    <path d="M38 70h92M55 22h4m51 0h4M43 65h4m77 0h4M43 86h41v3H43zm69 0h2m4 0h2m4 0h2"/>
+    <ellipse cx="85" cy="45" rx="27" ry="19" fill="#dfebe1"/>
+    <ellipse cx="85" cy="45" rx="8" ry="5" fill="#f9faf5"/>
+    <path d="M66 43q3-10 19-11m19 16q-3 10-19 10"/>
+    <circle cx="127" cy="75" r="19" fill="#ffcf69"/>
+    <path d="m117 75 7 7 13-14" stroke-width="3"/>
+  </symbol>
+</svg>

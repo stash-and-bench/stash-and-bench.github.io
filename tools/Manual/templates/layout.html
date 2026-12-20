@@ -1,0 +1,76 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{{title}} · Stash &amp; Bench</title>
+  <link rel="icon" href="assets/app-icon.ico">
+  <link rel="stylesheet" href="assets/manual.css">
+  <link rel="stylesheet" href="../assets/viewer.css">
+  <script defer src="../assets/viewer.js"></script>
+  <script defer src="assets/index.js"></script>
+  <script defer src="assets/manual.js"></script>
+</head>
+<body class="{{type}}">
+<svg class="symbols" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
+  <symbol id="arrow" viewBox="0 0 24 24"><path d="M4 12h16m-7-7 7 7-7 7"/></symbol>
+  <symbol id="book" viewBox="0 0 24 24"><path d="M12 6Q8 3 2 5v15q6-2 10 1 4-3 10-1V5Q16 3 12 6v15"/></symbol>
+  <symbol id="expand" viewBox="0 0 24 24"><path d="M9 4H4v5m11-5h5v5M4 15v5h5m6 0h5v-5M4 4l5 5m6 6 5 5"/></symbol>
+  <symbol id="find" viewBox="0 0 24 24"><circle cx="10" cy="10" r="7"/><path d="m15 15 6 6"/></symbol>
+  <symbol id="close" viewBox="0 0 24 24"><path d="m6 6 12 12M18 6 6 18"/></symbol>
+  <symbol id="menu" viewBox="0 0 24 24"><path d="M3 5h18M3 12h18M3 19h18"/></symbol>
+  <symbol id="print" viewBox="0 0 24 24"><path d="M6 8V3h12v5M6 17H2V8h20v9h-4m-12-4h12v8H6zM18 11h1"/></symbol>
+</svg>
+<a class="skip" href="#content">Skip to content</a>
+<header class="mast">
+  <div class="mast-inner">
+    <button class="hamburger" aria-label="Open chapters" aria-controls="chapters" aria-expanded="false"><svg><use href="#menu"></use></svg></button>
+    <a class="brand" href="../index.html" aria-label="Stash &amp; Bench home"><img src="assets/app-icon.ico" alt="" width="42" height="42">Stash &amp; Bench</a>
+    <a class="manual-link" href="index.html">User manual · {{manualVersion}}</a>
+    <button class="search-open" aria-keyshortcuts="Control+k Meta+k /" aria-haspopup="dialog">
+      <svg aria-hidden="true"><use href="#find"></use></svg><span>Search the manual</span><kbd>Ctrl K</kbd>
+    </button>
+    <button class="print" aria-label="Print this page" title="Print this page"><svg><use href="#print"></use></svg><span>Print</span></button>
+  </div>
+</header>
+<div class="workspace">
+  <aside id="chapters" aria-label="Manual navigation">
+    <nav aria-label="Chapters">
+      <div class="label">Chapters</div>
+      {{sidebar}}
+    </nav>
+    <nav class="mobile-toc" aria-label="Sections">
+      <div class="label">On this page</div>
+      {{sections}}
+    </nav>
+  </aside>
+  <main id="content" tabindex="-1">
+    {{heading}}
+    {{article}}
+    <nav class="pager" aria-label="Chapter navigation">{{pager}}</nav>
+    <footer><a href="../index.html">← Stash &amp; Bench</a><a href="../download/index.html">Download {{manualVersion}}</a><a href="#content">Back to top ↑</a></footer>
+  </main>
+  <aside class="toc">
+    <nav aria-label="On this page">
+      <div class="label">On this page</div>
+      {{sections}}
+    </nav>
+  </aside>
+</div>
+<dialog class="drawer" aria-label="Manual navigation">
+  <div class="drawer-top">User manual<button class="dismiss" aria-label="Close navigation"><svg><use href="#close"></use></svg></button></div>
+</dialog>
+<dialog class="search" aria-label="Search manual">
+  <div class="search-bar">
+    <svg aria-hidden="true"><use href="#find"></use></svg>
+    <input id="query" type="search" autocomplete="off" aria-label="Search all chapters" placeholder="Search all chapters" aria-controls="results" autofocus>
+    <button class="dismiss" aria-label="Close search"><svg><use href="#close"></use></svg></button>
+  </div>
+  <div class="result-title label" role="status"></div>
+  <div id="results"></div>
+  <div class="tips"><kbd>↑</kbd><kbd>↓</kbd> Navigate <kbd>Enter</kbd> Open <kbd>Esc</kbd> Close</div>
+</dialog>
+{{viewer}}
+<noscript><p>Use the chapter links and your browser’s Find command to navigate without JavaScript.</p></noscript>
+</body>
+</html>

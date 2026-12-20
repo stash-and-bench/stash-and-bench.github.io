@@ -1,0 +1,111 @@
+name: Update GitHub Pages
+run-name: Website for ${{ inputs.tag }}
+
+on:
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: Published desktop release (vX.Y.Z)
+        required: true
+        type: string
+
+permissions: {}
+
+# Serialize the complete decision, build and deployment, even across different tags.
+concurrency:
+  group: production-pages
+  queue: max
+
+env:
+  RELEASE_TAG: ${{ inputs.tag }}
+  DOTNET_CLI_TELEMETRY_OPTOUT: '1'
+
+jobs:
+  build:
+    if: >-
+      github.repository == 'stash-and-bench/stash-and-bench.github.io' &&
+      !github.event.repository.private && github.ref == 'refs/heads/main'
+    runs-on: windows-latest
+    permissions:
+      contents: read
+    timeout-minutes: 20
+    outputs:
+      ready: ${{ steps.release.outputs.ready }}
+      fingerprint: ${{ steps.release.outputs.fingerprint }}
+      artifact: pages-${{ github.run_id }}-${{ github.run_attempt }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73 # v6.1.0
+        with:
+          dotnet-version: '11.0.x'
+      - name: Verify public release and build from the exact tag
+        id: release
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+          . ./tools/Release.ps1
+          $plan = Get-ReleasePlan $env:RELEASE_TAG
+          if ($plan.skip) {
+              Write-Host $plan.skip
+              exit 0
+          }
+          dotnet build tools/Manual -c Release
+          if ($LASTEXITCODE) { throw 'Generator build failed.' }
+          New-ReleaseSite $plan "$env:RUNNER_TEMP/input" "$env:RUNNER_TEMP/public"
+          "fingerprint=$($plan.fingerprint)" >> $env:GITHUB_OUTPUT
+          "ready=true" >> $env:GITHUB_OUTPUT
+      - name: Upload only the generated website
+        if: steps.release.outputs.ready == 'true'
+        uses: actions/upload-pages-artifact@184611a949513b20f61dfa428290541c8711cfdf # v5.0.1
+        with:
+          path: ${{ runner.temp }}/public
+          name: pages-${{ github.run_id }}-${{ github.run_attempt }}
+          retention-days: 1
+
+  deploy:
+    needs: build
+    if: needs.build.outputs.ready == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      contents: read
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.pages.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+          sparse-checkout: tools/Release.ps1
+          sparse-checkout-cone-mode: false
+      - name: Recheck tag, release, asset and deployed version after any approval wait
+        id: gate
+        shell: pwsh
+        env:
+          EXPECTED: ${{ needs.build.outputs.fingerprint }}
+        run: |
+          $ErrorActionPreference = 'Stop'
+          . ./tools/Release.ps1
+          if (Confirm-ReleasePlan $env:RELEASE_TAG $env:EXPECTED) {
+              'current=true' >> $env:GITHUB_OUTPUT
+          }
+      - name: Deploy GitHub Pages
+        id: pages
+        if: steps.gate.outputs.current == 'true'
+        uses: actions/deploy-pages@368f82528645a54fb793d4d04e342629a3f51346 # v5.0.1
+        with:
+          artifact_name: ${{ needs.build.outputs.artifact }}
+      - name: Wait for the public receipt before releasing the queue
+        if: steps.gate.outputs.current == 'true'
+        shell: pwsh
+        run: |
+          . ./tools/Release.ps1
+          for ($i = 0; $i -lt 30; $i++) {
+              if ((Get-LiveReceipt).tag -ceq $env:RELEASE_TAG) { exit 0 }
+              Start-Sleep -Seconds 5
+          }
+          throw 'Pages accepted deployment. Check release.json before retrying.'

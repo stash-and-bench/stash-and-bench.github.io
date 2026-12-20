@@ -1,0 +1,102 @@
+<section class="mat hero" aria-labelledby="headline">
+  <div class="wrap intro">
+    <div class="story">
+      <div class="eyebrow">For scale modelers</div>
+      <h1 id="headline">Your stash.<br><em>Your bench.</em></h1>
+      <p>Find the kits you own, see which paints are running low, and keep track of your tools in one Windows app.</p>
+      <div class="actions">
+        <a class="primary" href="download/index.html"><svg aria-hidden="true"><use href="#down"></use></svg>Download for Windows</a>
+        <a class="secondary" href="manual/index.html"><svg aria-hidden="true"><use href="#book"></use></svg>User manual</a>
+      </div>
+      <p class="note">Free for noncommercial use · {{statusVersion}}</p>
+    </div>
+    <div class="demo" data-switch>
+      <div class="frame">{{hero}}</div>
+      <div class="choices" role="group" aria-label="App preview">
+        <button type="button" aria-pressed="true"><svg aria-hidden="true"><use href="#box"></use></svg>Kits</button>
+        <button type="button" aria-pressed="false"><svg aria-hidden="true"><use href="#wrench"></use></svg>Tools</button>
+      </div>
+    </div>
+  </div>
+  <div class="ruler" aria-hidden="true"><span>01</span><span>02</span><span>03</span><span>04</span><span>05</span><span>06</span><span>07</span><span>08</span><span>09</span><span>10</span></div>
+</section>
+
+<section class="wrap section" id="features" aria-labelledby="feature-title">
+  <h2 id="feature-title" class="eyebrow">Features</h2>
+  <div class="features">
+    <article>
+      <svg class="sketch" aria-hidden="true"><use href="#plane"></use></svg>
+      <h3>Track your kits</h3>
+      <p>Find that 1/72 Spitfire by name, scale or maker. Keep its price and build notes as it moves from Stash to Completed.</p>
+      <a class="next" href="manual/managing-kits.html">Manage kits <svg aria-hidden="true"><use href="#arrow"></use></svg></a>
+    </article>
+    <article>
+      <svg class="sketch" aria-hidden="true"><use href="#paint"></use></svg>
+      <h3>Organize the bench</h3>
+      <p>Check paint levels, link supplies to tools and see when your airbrush is due for its next cleaning.</p>
+      <a class="next" href="manual/tools-and-maintenance.html">Track maintenance <svg aria-hidden="true"><use href="#arrow"></use></svg></a>
+    </article>
+    <article>
+      <svg class="sketch" aria-hidden="true"><use href="#boxes"></use></svg>
+      <h3>Import from Scalemates</h3>
+      <p>Bring in kits from your My stash CSV. Review missing links, duplicates and invalid rows before saving.</p>
+      <a class="next" href="manual/import-and-export.html#import-a-scalemates-stash-csv">Import your stash <svg aria-hidden="true"><use href="#arrow"></use></svg></a>
+    </article>
+    <article>
+      <svg class="sketch" aria-hidden="true"><use href="#drive"></use></svg>
+      <h3>Back up your catalog</h3>
+      <p>Save your kits, tools, supplies and consumable photos together. Restore the whole catalog from a single file.</p>
+      <a class="next" href="manual/backup-and-restore.html#create-a-backup">Create a backup <svg aria-hidden="true"><use href="#arrow"></use></svg></a>
+    </article>
+  </div>
+</section>
+
+<section id="screenshots" aria-labelledby="screen-title">
+  <div class="wrap section gallery" data-switch>
+    <div class="rail">
+      <div class="eyebrow">Screenshots</div>
+      <h2 id="screen-title">Inside the app</h2>
+      <div class="choices" role="group" aria-label="Choose a screenshot">
+        {{choices}}
+      </div>
+    </div>
+    <div class="stage">
+      <div class="frame">{{screens}}</div>
+      <div class="caption">
+        <p aria-live="polite">{{first}}</p>
+        <button type="button" aria-label="Previous screenshot"><svg aria-hidden="true"><use href="#arrow"></use></svg></button>
+        <button type="button" aria-label="Next screenshot"><svg aria-hidden="true"><use href="#arrow"></use></svg></button>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="faq" class="wrap section faq" aria-labelledby="faq-title">
+  <div>
+    <div class="eyebrow">FAQ</div>
+    <h2 id="faq-title">Common questions</h2>
+    <a class="next" href="manual/index.html">Browse the user manual <svg aria-hidden="true"><use href="#arrow"></use></svg></a>
+  </div>
+  <div class="questions">
+    <details>
+      <summary>Do I need an account?</summary>
+      <p>No. Open the app and start adding kits. Your catalog stays on your PC and doesn’t sync to an account. <a href="manual/getting-started.html#local-first-operation">How local storage works</a></p>
+    </details>
+    <details>
+      <summary>Where does my collection live?</summary>
+      <p>By default, Windows stores the catalog in <code>%LOCALAPPDATA%\StashAndBench\stash-and-bench.db</code>. You can check the active path at the bottom of the app or on Backup. <a href="manual/index.html#where-your-data-is-kept">Find your files</a></p>
+    </details>
+    <details>
+      <summary>Can I use it offline?</summary>
+      <p>Yes. You can catalog kits, track supplies and create backups offline. Optional cost recalculation reuses valid rates cached for less than six hours. Otherwise it needs an internet connection to fetch rates from <a href="https://www.exchangerate-api.com">ExchangeRate-API</a>. If the request fails, existing converted amounts stay unchanged. <a href="manual/settings.html#exchange-rates">About exchange rates</a></p>
+    </details>
+    <details>
+      <summary>How do I protect my catalog?</summary>
+      <p>Use Backup regularly and keep a copy on a separate drive. A database backup includes consumable photos. CSV and Excel exports omit them. Save your desktop settings separately. <a href="manual/backup-and-restore.html">Back up and restore</a></p>
+    </details>
+    <details>
+      <summary>Is Stash &amp; Bench free to use?</summary>
+      <p>Yes, for noncommercial use. Stash &amp; Bench is source-available under the <a href="license/index.html">PolyForm Strict License 1.0.0</a>. You can read the source and run the unmodified app for your hobby. The license excludes redistribution, modification and derivative works.</p>
+    </details>
+  </div>
+</section>

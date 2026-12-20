@@ -1,0 +1,19 @@
+html:has(dialog[open]) { overflow:hidden }
+dialog::backdrop { background:#081f1dd1 }
+.viewer[open] { display:flex; flex-direction:column }
+.viewer-bar { display:flex; align-items:center }
+.viewer { color:white; width:96vw; max-width:96vw; height:94dvh; max-height:94dvh; background:#102e2b }
+.viewer-bar { padding:7px 12px 7px 20px; background:#0b3734; gap:4px; font-size:15px }
+#caption { margin-right:auto; white-space:nowrap; overflow:hidden; text-overflow:ellipsis }
+.viewer-bar button { padding:0 9px; font-size:14px }
+.viewer-bar button:hover { background:#ffffff1c }
+#larger,#smaller { font-size:24px }
+.viewer .dismiss { margin-left:8px; color:var(--gold) }
+.canvas { display:flex; flex:1; min-height:0; overflow:auto; overscroll-behavior:contain; outline-offset:-4px }
+.canvas img { flex:none; height:auto; margin:auto; display:block }
+@media(max-width:650px) {
+  #caption { display:none }
+  .viewer { width:100vw; height:100dvh; max-width:none; max-height:none; border-radius:0 }
+  .viewer-bar { justify-content:center; padding:7px 9px }
+  .viewer .dismiss { margin-left:auto }
+}

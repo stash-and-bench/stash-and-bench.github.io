@@ -1,0 +1,53 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#0b3734">
+  <meta name="description" content="{{description}}">
+  <title>{{title}}</title>
+  <link rel="icon" href="{{root}}manual/assets/app-icon.ico">
+  <link rel="stylesheet" href="{{root}}assets/site.css">
+  <link rel="stylesheet" href="{{root}}assets/viewer.css">
+  <script defer src="{{root}}assets/viewer.js"></script>
+  <script defer src="{{root}}assets/site.js"></script>
+</head>
+<body class="{{page}}">
+{{icons}}
+<a class="skip" href="#main">Skip to content</a>
+<header class="mast">
+  <div class="wrap bar">
+    <a class="brand" href="{{root}}index.html"><img src="{{root}}manual/assets/app-icon.ico" alt="" width="44" height="44">Stash &amp; Bench</a>
+    <button class="toggle" type="button" aria-controls="nav" aria-expanded="false" aria-label="Menu"><svg aria-hidden="true"><use href="#menu"></use></svg></button>
+    <nav id="nav" aria-label="Main">
+      <a href="{{root}}index.html#features">Features</a>
+      <a href="{{root}}index.html#screenshots">Screenshots</a>
+      <a href="{{root}}index.html#faq">FAQ</a>
+      <a href="{{root}}manual/index.html">User manual</a>
+      <a href="{{root}}whats-new/index.html">What’s new</a>
+      <a class="nav-download" href="{{root}}download/index.html"><svg aria-hidden="true"><use href="#down"></use></svg>Download</a>
+    </nav>
+  </div>
+</header>
+<main id="main" tabindex="-1">
+{{body}}
+</main>
+<footer>
+  <div class="wrap">
+    <div class="footlinks">
+      <a class="brand" href="{{root}}index.html"><img src="{{root}}manual/assets/app-icon.ico" alt="" width="38" height="38">Stash &amp; Bench</a>
+      <a href="{{root}}download/index.html">Download</a>
+      <a href="{{root}}manual/index.html">User manual</a>
+      <a href="{{root}}whats-new/index.html">What’s new</a>
+      <a href="{{repo}}" class="inline">Source on GitHub <svg aria-hidden="true"><use href="#external"></use></svg></a>
+    </div>
+    <div class="legal">
+      <span>Source-available under the <a href="{{root}}license/index.html">PolyForm Strict License 1.0.0</a>.</span>
+      <a href="{{repo}}/issues/new?title=Bug%20report%3A%20">Report a bug</a>
+      <a href="{{repo}}/issues/new?title=Feature%20request%3A%20">Request a feature</a>
+    </div>
+  </div>
+</footer>
+{{viewer}}
+</body>
+</html>
