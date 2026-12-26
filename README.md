@@ -1,6 +1,6 @@
 # Stash & Bench website
 
-The static product site targets `https://stash-and-bench.github.io/`. The homepage, Download, What’s new and License share a build with the searchable guide at `/manual/`. The sibling desktop checkout supplies the manual text, screenshots, icon and application license. The generator uses .NET 11 and Markdig 1.6.0. Readers need only a browser. There are no external scripts, analytics, web fonts, or search requests.
+The static product site targets `https://stash-and-bench.github.io/`. The homepage, Download, What’s new and License share a build with the searchable guide at `/manual/`. The sibling desktop checkout supplies the manual text, screenshots, icon and application license. The generator uses .NET 11 and Markdig 1.6.0. Search runs in the browser and fonts are local.
 
 ## Build and preview
 
@@ -21,6 +21,14 @@ dotnet run --project tools/Manual -- 'D:\work\stash-and-bench' --serve
 ```
 
 Generated output is ignored by Git. Keep previews private until publication is approved. The generator owns `_site` and refuses unexpected files there. Review any extras before moving them aside.
+
+## Website analytics
+
+The published product pages and guide use [Cloudflare Web Analytics](https://developers.cloudflare.com/web-analytics/about/) to count visits and page views. The footer links to Cloudflare’s data collection details. Preview builds omit the integration. Even a downloaded release page loads the script only on the exact production origin `https://stash-and-bench.github.io`. The desktop app is independent of website analytics.
+
+1. In [Web Analytics](https://dash.cloudflare.com/?to=/:account/web-analytics), select `stash-and-bench.github.io` or add that hostname using [manual setup](https://developers.cloudflare.com/web-analytics/get-started/). GitHub Pages continues to serve the site.
+2. Under **Manage site**, find the public `token` inside `data-cf-beacon`. The release workflow stores this identifier in `CLOUDFLARE_WEB_ANALYTICS_TOKEN` in `.github/workflows/pages.yml`. It appears in the public HTML and release receipt. Never put an API key here. Set the value to `''` to disable analytics.
+3. After changing the token on `main`, run **Update GitHub Pages** with the latest published stable desktop tag. The workflow rebuilds that version once for the changed setting. Check the public homepage and a manual chapter, then allow a few minutes for visits to appear in the dashboard. Content blockers can prevent a visit from being counted.
 
 ## Edit the product pages
 
@@ -60,9 +68,9 @@ The website receives only a tag from `stash-and-bench/desktop`. A release publis
 ### What the workflow checks
 
 - [Workflow dispatch](https://docs.github.com/en/rest/actions/workflows#create-a-workflow-dispatch-event) starts `.github/workflows/pages.yml`. Its [concurrency queue](https://docs.github.com/en/actions/reference/workflows-and-actions/workflow-syntax#concurrency) serializes complete runs, including environment waits. `queue: max` keeps newer work from being displaced by a delayed event. Older actionlint releases may flag this property.
-- `tools/Release.ps1` uses anonymous GitHub reads. It selects the highest published stable numeric version across every release page and verifies the exact release, tag commit, canonical ZIP URL, size and GitHub SHA-256 digest. A matching public `release.json` skips duplicates. A newer receipt blocks rollback. Changed bytes or a moved tag for the deployed version require investigation.
+- `tools/Release.ps1` uses anonymous GitHub reads. It selects the highest published stable numeric version across every release page and verifies the exact release, tag commit, canonical ZIP URL, size and GitHub SHA-256 digest. A matching public `release.json` skips duplicates when the analytics token is unchanged. A newer receipt blocks rollback. Changed bytes or a moved tag for the deployed version require investigation.
 - The Windows build extracts only the four expected root files in temporary storage. It checks the executable's x64 PE header, name, file version and informational version including its commit, plus the notice file, settings and tagged license. The executable never runs. Only regular files from the exact desktop tag are checked out as inputs. No desktop build scripts run.
-- The .NET generator renders the tagged guide and screenshots, stable Markdown release history, release links, download and digest. It checks the full site before writing to an unused directory. The upload contains only generated web files and the public tag, commit and SHA-256 receipt. The workspace, ZIP, raw inputs and private review files are excluded.
+- The .NET generator renders the tagged guide and screenshots, stable Markdown release history, release links, download and digest. It checks the full site before writing to an unused directory. The upload contains only generated web files and the public receipt with the tag, commit, SHA-256 digest and analytics token. The workspace, ZIP, raw inputs and private review files are excluded.
 - The deployment job repeats the release and receipt checks after any approval wait. A different commit, asset or release history stops the deployment. After [Pages deployment](https://docs.github.com/en/pages/getting-started-with-github-pages/using-custom-workflows-with-github-pages), it waits for the public receipt before releasing the queue.
 
 ### Rehearse offline
@@ -74,7 +82,7 @@ dotnet build tools/Manual -c Release
 ./tests/Release.Tests.ps1 -Desktop $desktop -Zip $zip -Destination $output -Commit $commit
 ```
 
-The fixture suite simulates public API responses and tag contents. It exercises package verification, rendering and the final deployment decision. The bad-link case deliberately causes a generator error. Each failure and skip must preserve the simulated working site byte for byte. A corrected retry must produce exactly one simulated deployment. These test pages contain synthetic release dates and example history. Keep them private.
+The fixture suite simulates public API responses and tag contents. It exercises package verification, rendering and the final deployment decision. The bad-link case deliberately causes a generator error. Each failure and skip must preserve the simulated working site byte for byte. The suite expects one successful retry and one deployment each for enabling and disabling analytics on the same tag. These test pages contain synthetic release dates and example history. Keep them private.
 
 ### Retry and recovery
 

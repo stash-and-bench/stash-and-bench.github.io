@@ -5,10 +5,11 @@ using Markdig;
 static class ProductPages
 {
     public static void Add(Dictionary<string, string> documents, string root, string desktop,
-        string templates, string viewer, IReadOnlyList<Page> manual, SiteRelease? release)
+        string templates, string viewer, string analytics, IReadOnlyList<Page> manual, SiteRelease? release)
     {
         string Template(string name) => File.ReadAllText(Path.Combine(templates, name));
-        var layout = Template("site.html").Replace("{{icons}}", Template("icons.svg"));
+        var layout = Template("site.html").Replace("{{icons}}", Template("icons.svg"))
+            .Replace("{{analytics}}", analytics);
         var pipeline = new MarkdownPipelineBuilder().DisableHtml().Build();
 
         string version = release?.Tag[1..] ?? SiteRelease.DraftVersion;

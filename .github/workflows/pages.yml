@@ -18,6 +18,8 @@ concurrency:
 
 env:
   RELEASE_TAG: ${{ inputs.tag }}
+  # Public site identifier from the Cloudflare Web Analytics snippet.
+  CLOUDFLARE_WEB_ANALYTICS_TOKEN: 'a454d012d07a400bb59172762cf23394'
   DOTNET_CLI_TELEMETRY_OPTOUT: '1'
 
 jobs:
@@ -46,7 +48,7 @@ jobs:
         run: |
           $ErrorActionPreference = 'Stop'
           . ./tools/Release.ps1
-          $plan = Get-ReleasePlan $env:RELEASE_TAG
+          $plan = Get-ReleasePlan $env:RELEASE_TAG $env:CLOUDFLARE_WEB_ANALYTICS_TOKEN
           if ($plan.skip) {
               Write-Host $plan.skip
               exit 0
@@ -90,7 +92,7 @@ jobs:
         run: |
           $ErrorActionPreference = 'Stop'
           . ./tools/Release.ps1
-          if (Confirm-ReleasePlan $env:RELEASE_TAG $env:EXPECTED) {
+          if (Confirm-ReleasePlan $env:RELEASE_TAG $env:EXPECTED $env:CLOUDFLARE_WEB_ANALYTICS_TOKEN) {
               'current=true' >> $env:GITHUB_OUTPUT
           }
       - name: Deploy GitHub Pages
@@ -105,7 +107,9 @@ jobs:
         run: |
           . ./tools/Release.ps1
           for ($i = 0; $i -lt 30; $i++) {
-              if ((Get-LiveReceipt).tag -ceq $env:RELEASE_TAG) { exit 0 }
+              $live = Get-LiveReceipt
+              if ($live.tag -ceq $env:RELEASE_TAG -and
+                  [string]$live.analyticsToken -ceq [string]$env:CLOUDFLARE_WEB_ANALYTICS_TOKEN) { exit 0 }
               Start-Sleep -Seconds 5
           }
           throw 'Pages accepted deployment. Check release.json before retrying.'

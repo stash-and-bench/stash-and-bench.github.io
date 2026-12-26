@@ -3,7 +3,7 @@ using System.Text.RegularExpressions;
 
 record ReleaseEntry(string Tag, DateTimeOffset? Date, string Notes);
 
-record SiteRelease(string Tag, string Commit, string Url, string Sha256, ReleaseEntry[] History)
+record SiteRelease(string Tag, string Commit, string Url, string Sha256, ReleaseEntry[] History, string? AnalyticsToken = null)
 {
     internal const string DraftVersion = "1.0.0";
 
@@ -11,6 +11,8 @@ record SiteRelease(string Tag, string Commit, string Url, string Sha256, Release
     {
         var data = JsonSerializer.Deserialize<SiteRelease>(File.ReadAllText(path), JsonSerializerOptions.Web)
             ?? throw new InvalidDataException("Missing release metadata.");
+        if (data.AnalyticsToken is { Length: > 0 } token && !Regex.IsMatch(token, @"\A[0-9a-fA-F]{32}\z"))
+            throw new InvalidDataException("Invalid Cloudflare Web Analytics site token.");
         if (data.History.Length == 0 || data.History[0].Tag != data.Tag ||
             !Regex.IsMatch(data.Commit, @"\A[0-9a-f]{40}\z") || !Regex.IsMatch(data.Sha256, @"\A[0-9a-f]{64}\z"))
             throw new InvalidDataException("Release metadata does not match its history.");

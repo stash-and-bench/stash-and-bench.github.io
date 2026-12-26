@@ -1,0 +1,10 @@
+<a href="https://developers.cloudflare.com/web-analytics/get-started/rum-beacon/#data-collection">Site analytics by Cloudflare</a>
+<script>
+  if (location.origin === 'https://stash-and-bench.github.io') {
+    const beacon = document.createElement('script');
+    beacon.type = 'module';
+    beacon.src = 'https://static.cloudflareinsights.com/beacon.min.js';
+    beacon.dataset.cfBeacon = '{"token":"{{token}}","spa":false}';
+    document.head.append(beacon);
+  }
+</script>

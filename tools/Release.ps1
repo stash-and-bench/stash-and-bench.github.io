@@ -54,8 +54,11 @@ function Resolve-ReleaseCommit([string]$Tag) {
     throw 'The tag does not resolve to a commit.'
 }
 
-function Get-ReleasePlan([string]$Tag) {
+function Get-ReleasePlan([string]$Tag, [string]$AnalyticsToken = '') {
     $version = Get-TagVersion $Tag
+    if ($AnalyticsToken -and $AnalyticsToken -cnotmatch '\A[0-9a-fA-F]{32}\z') {
+        throw 'Expected the 32-character Cloudflare Web Analytics site token.'
+    }
     $repo = Get-PublicJson $DesktopApi
     if ($repo.full_name -cne 'stash-and-bench/desktop' -or $repo.visibility -cne 'public' -or $repo.private -ne $false) {
         throw 'The desktop source is not public.'
@@ -87,7 +90,8 @@ function Get-ReleasePlan([string]$Tag) {
     $sha256 = $assets[0].digest.Substring(7)
     if ($live.tag -ceq $Tag) {
         if ($live.sha256 -cne $sha256 -or $live.commit -cne $commit) { throw 'Published tag or package changed. Investigate before proceeding.' }
-        return @{ skip = 'Already deployed' }
+        # A legacy receipt without a token is equivalent to analytics being disabled.
+        if ([string]$live.analyticsToken -ceq $AnalyticsToken) { return @{ skip = 'Already deployed' } }
     }
 
     $stable[0] = $release
@@ -97,6 +101,7 @@ function Get-ReleasePlan([string]$Tag) {
     $plan = [ordered]@{
         tag = $Tag; commit = $commit; asset = $name; url = $url; sha256 = $sha256
         size = $assets[0].size; id = $release.id; assetId = $assets[0].id; history = $history
+        analyticsToken = $AnalyticsToken
     }
     $bytes = [Text.Encoding]::UTF8.GetBytes(($plan | ConvertTo-Json -Depth 6 -Compress))
     $plan.fingerprint = [Convert]::ToHexString([Security.Cryptography.SHA256]::HashData($bytes)).ToLowerInvariant()
@@ -183,7 +188,8 @@ function New-ReleaseSite($Plan, [string]$Work, [string]$Output) {
     dotnet run --no-build --project "$PSScriptRoot/Manual" -c Release -- $desktop "--release=$json" "--output=$Output" | Out-Host
     if ($LASTEXITCODE) { throw 'Static site validation or generation failed.' }
     $receipt = Get-Content -LiteralPath "$Output/release.json" -Raw | ConvertFrom-Json
-    if ($receipt.tag -cne $Plan.tag -or $receipt.commit -cne $Plan.commit -or $receipt.sha256 -cne $Plan.sha256) {
+    if ($receipt.tag -cne $Plan.tag -or $receipt.commit -cne $Plan.commit -or $receipt.sha256 -cne $Plan.sha256 -or
+        [string]$receipt.analyticsToken -cne [string]$Plan.analyticsToken) {
         throw 'Generated receipt differs from the reviewed inputs.'
     }
     $files = @(Get-ChildItem -LiteralPath $Output -File -Force -Recurse)
@@ -192,8 +198,8 @@ function New-ReleaseSite($Plan, [string]$Work, [string]$Output) {
     }
 }
 
-function Confirm-ReleasePlan([string]$Tag, [string]$Fingerprint) {
-    $current = Get-ReleasePlan $Tag
+function Confirm-ReleasePlan([string]$Tag, [string]$Fingerprint, [string]$AnalyticsToken = '') {
+    $current = Get-ReleasePlan $Tag $AnalyticsToken
     if ($current.skip) {
         Write-Host $current.skip
         return $false

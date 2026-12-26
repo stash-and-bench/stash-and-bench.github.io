@@ -49,7 +49,11 @@ var pages = sources.Select((file, index) =>
     return new Page(index, file, slug + ".html", title, article);
 }).ToList();
 var viewer = File.ReadAllText(Path.Combine(templates, "viewer.html"));
+var analytics = release?.AnalyticsToken is { Length: > 0 } token
+    ? File.ReadAllText(Path.Combine(templates, "analytics.html")).Replace("{{token}}", token)
+    : "";
 var layout = File.ReadAllText(Path.Combine(templates, "layout.html")).Replace("{{viewer}}", viewer)
+    .Replace("{{analytics}}", analytics)
     .Replace("{{manualVersion}}", release == null ? $"v{version} preview" : $"v{version}");
 var search = new List<Entry>();
 var images = new HashSet<string>(StringComparer.Ordinal);
@@ -180,7 +184,7 @@ foreach (var page in pages)
 if (images.Count != 35) throw new InvalidDataException("Expected 35 illustrated manual screenshots.");
 if (!search.Any(e => e.Chapter == 8 && e.Url == "backup-and-restore.html#restore-a-backup"))
     throw new InvalidDataException("The restore instructions are no longer reachable at their published anchor.");
-ProductPages.Add(documents, root, desktop, templates, viewer, pages, release);
+ProductPages.Add(documents, root, desktop, templates, viewer, analytics, pages, release);
 var assets = new Dictionary<string, string>
 {
     ["manual/assets/app-icon.ico"] = Path.Combine(desktop, "src/StashAndBench.Desktop/Assets/app-icon.ico")
@@ -232,7 +236,8 @@ File.WriteAllText(Path.Combine(output, index), "window.manualIndex=" +
     JsonSerializer.Serialize(search, JsonSerializerOptions.Web) + ";\n");
 if (release != null)
     File.WriteAllText(Path.Combine(output, "release.json"),
-        JsonSerializer.Serialize(new { tag = release.Tag, commit = release.Commit, sha256 = release.Sha256 }) + "\n");
+        JsonSerializer.Serialize(new { tag = release.Tag, commit = release.Commit, sha256 = release.Sha256,
+            analyticsToken = release.AnalyticsToken }) + "\n");
 if (args.Contains("--serve"))
 {
     var builder = WebApplication.CreateBuilder();

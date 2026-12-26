@@ -62,7 +62,7 @@ function Get-TaggedDesktop($Plan, [string]$Destination) {
 }
 function Receive-ReleaseZip($Plan, [string]$Destination) { Copy-Item -LiteralPath $script:Zip -Destination $Destination }
 
-function Invoke-Case([string]$Name, [string]$Expected) {
+function Invoke-Case([string]$Name, [string]$Expected, [string]$AnalyticsToken = '') {
     $script:scenario = $Name
     $script:release = New-FixtureRelease $tagUnderTest
     $previous = New-FixtureRelease 'v0.9.9'
@@ -86,7 +86,7 @@ function Invoke-Case([string]$Name, [string]$Expected) {
     $count = $script:deployments
     $result = 'unexpected'
     try {
-        $plan = Get-ReleasePlan $requested
+        $plan = Get-ReleasePlan $requested $AnalyticsToken
         if ($plan.skip) { $result = $plan.skip }
         else {
             $work = Join-Path $Destination "$Name-input"
@@ -94,7 +94,19 @@ function Invoke-Case([string]$Name, [string]$Expected) {
             New-ReleaseSite $plan $work $output
             if ($Name -eq 'changed-notes') { $script:release.body += 'Changed after build.' }
             if ($Name -eq 'newer-during-build') { $script:history += New-FixtureRelease 'v1.1.0' }
-            if (Confirm-ReleasePlan $requested $plan.fingerprint) {
+            if (Confirm-ReleasePlan $requested $plan.fingerprint $AnalyticsToken) {
+                $pages = @(Get-ChildItem -LiteralPath $output -Recurse -Filter '*.html')
+                Assert-True ($pages.Count -eq 15) 'Missing product or manual pages.'
+                foreach ($page in $pages) {
+                    $html = [IO.File]::ReadAllText($page.FullName)
+                    if ($AnalyticsToken) {
+                        Assert-True ([regex]::Matches($html, 'https://static\.cloudflareinsights\.com/beacon\.min\.js').Count -eq 1 -and
+                            $html.Contains("location.origin === 'https://stash-and-bench.github.io'") -and
+                            $html.Contains('"token":"' + $AnalyticsToken + '"')) "Wrong analytics on $page."
+                    } else {
+                        Assert-True (!$html.Contains('cloudflareinsights.com')) "Unexpected analytics on $page."
+                    }
+                }
                 $download = [IO.File]::ReadAllText("$output/download/index.html")
                 $news = [IO.File]::ReadAllText("$output/whats-new/index.html")
                 Assert-True ($download.Contains($plan.url) -and $download.Contains($checksum) -and !$download.Contains('pending')) 'Wrong download.'
@@ -133,10 +145,17 @@ Invoke-Case 'broken-manual' 'Static site validation'
 Invoke-Case 'changed-notes' 'Release changed'
 Invoke-Case 'newer-during-build' 'stale at final gate'
 Invoke-Case 'stable-retry' 'deployed'
+# Simulate the original public receipt from before Cloudflare Web Analytics.
+$script:receipt.PSObject.Properties.Remove('analyticsToken')
 Invoke-Case 'duplicate' 'Already deployed'
+$token = '0123456789abcdef0123456789abcdef'
+Invoke-Case 'invalid-token' 'Expected the 32-character' '<script>'
+Invoke-Case 'analytics-enabled' 'deployed' $token
+Invoke-Case 'analytics-duplicate' 'Already deployed' $token
+Invoke-Case 'analytics-disabled' 'deployed'
 Invoke-Case 'older' 'A newer stable'
 Invoke-Case 'newer-already-live' 'Newer version already deployed'
 Invoke-Case 'replaced-asset' 'Published tag or package changed'
-Assert-True ($script:deployments -eq 1) 'Expected exactly one mock deployment.'
+Assert-True ($script:deployments -eq 3) 'Expected the initial deployment and two analytics changes.'
 [IO.File]::WriteAllLines("$Destination/results.txt", $script:results)
-Write-Host "Passed $($script:results.Count) cases. Exactly one simulated deployment. No live calls."
+Write-Host "Passed $($script:results.Count) cases. Three simulated deployments. No live calls."
