@@ -20,6 +20,8 @@ $null = New-Item -ItemType Directory -Path $active
 [IO.File]::WriteAllText("$active/index.html", 'Last known good site')
 $script:deployments = 0
 $script:receipt = $null
+$script:siteCommit = 'b' * 40
+$script:mainCommit = $script:siteCommit
 
 function Assert-True($Condition, [string]$Message) { if (!$Condition) { throw $Message } }
 function Get-TreeHash([string]$Path) {
@@ -39,6 +41,9 @@ function New-FixtureRelease([string]$Tag) {
 
 # Replace only remote I/O. Use the real selection, archive checks, renderer and final gate.
 function Get-PublicJson([string]$Url, [switch]$AllowMissing) {
+    if ($Url -eq $WebsiteMain) {
+        return @{ ref='refs/heads/main'; object=@{type='commit';sha=$script:mainCommit} }
+    }
     if ($Url -eq $DesktopApi) { return @{ full_name='stash-and-bench/desktop'; visibility='public'; private=$false } }
     if ($Url -eq "$DesktopApi/releases?per_page=100&page=1") { return $script:history }
     if ($Url -eq "$DesktopApi/releases/tags/$tagUnderTest") { return $script:release }
@@ -86,7 +91,7 @@ function Invoke-Case([string]$Name, [string]$Expected, [string]$AnalyticsToken =
     $count = $script:deployments
     $result = 'unexpected'
     try {
-        $plan = Get-ReleasePlan $requested $AnalyticsToken
+        $plan = Get-ReleasePlan $requested $AnalyticsToken $script:siteCommit
         if ($plan.skip) { $result = $plan.skip }
         else {
             $work = Join-Path $Destination "$Name-input"
@@ -94,9 +99,10 @@ function Invoke-Case([string]$Name, [string]$Expected, [string]$AnalyticsToken =
             New-ReleaseSite $plan $work $output
             if ($Name -eq 'changed-notes') { $script:release.body += 'Changed after build.' }
             if ($Name -eq 'newer-during-build') { $script:history += New-FixtureRelease 'v1.1.0' }
-            if (Confirm-ReleasePlan $requested $plan.fingerprint $AnalyticsToken) {
+            if ($Name -eq 'website-changed-while-waiting') { $script:mainCommit = 'c' * 40 }
+            if (Confirm-ReleasePlan $requested $plan.fingerprint $AnalyticsToken $script:siteCommit) {
                 $pages = @(Get-ChildItem -LiteralPath $output -Recurse -Filter '*.html')
-                Assert-True ($pages.Count -eq 15) 'Missing product or manual pages.'
+                Assert-True ($pages.Count -eq 21) 'Missing product, guide or manual pages.'
                 foreach ($page in $pages) {
                     $html = [IO.File]::ReadAllText($page.FullName)
                     if ($AnalyticsToken) {
@@ -120,6 +126,7 @@ function Invoke-Case([string]$Name, [string]$Expected, [string]$AnalyticsToken =
                     Assert-True ((Get-FileHash $img.FullName).Hash -eq (Get-FileHash "$Desktop/docs/UserManual/images/$($img.Name)").Hash) 'Wrong screenshot.'
                 }
                 $script:receipt = Get-Content "$output/release.json" -Raw | ConvertFrom-Json
+                Assert-True ($script:receipt.siteCommit -ceq $script:siteCommit) 'Website revision missing.'
                 $script:active = $output
                 $script:deployments++
                 $result = 'deployed'
@@ -145,9 +152,17 @@ Invoke-Case 'broken-manual' 'Static site validation'
 Invoke-Case 'changed-notes' 'Release changed'
 Invoke-Case 'newer-during-build' 'stale at final gate'
 Invoke-Case 'stable-retry' 'deployed'
-# Simulate the original public receipt from before Cloudflare Web Analytics.
+# Older receipts need a single rebuild, even when the desktop tag and analytics are unchanged.
+$script:receipt.PSObject.Properties.Remove('siteCommit')
 $script:receipt.PSObject.Properties.Remove('analyticsToken')
+Invoke-Case 'legacy-receipt' 'deployed'
 Invoke-Case 'duplicate' 'Already deployed'
+$script:siteCommit = $script:mainCommit = 'd' * 40
+Invoke-Case 'website-changed-while-waiting' 'stale at final gate'
+Invoke-Case 'obsolete-run' 'Website main has changed'
+$script:siteCommit = $script:mainCommit
+Invoke-Case 'website-only' 'deployed'
+Invoke-Case 'website-retry' 'Already deployed'
 $token = '0123456789abcdef0123456789abcdef'
 Invoke-Case 'invalid-token' 'Expected the 32-character' '<script>'
 Invoke-Case 'analytics-enabled' 'deployed' $token
@@ -156,6 +171,6 @@ Invoke-Case 'analytics-disabled' 'deployed'
 Invoke-Case 'older' 'A newer stable'
 Invoke-Case 'newer-already-live' 'Newer version already deployed'
 Invoke-Case 'replaced-asset' 'Published tag or package changed'
-Assert-True ($script:deployments -eq 3) 'Expected the initial deployment and two analytics changes.'
+Assert-True ($script:deployments -eq 5) 'Expected initial, legacy, website and two analytics deployments.'
 [IO.File]::WriteAllLines("$Destination/results.txt", $script:results)
-Write-Host "Passed $($script:results.Count) cases. Three simulated deployments. No live calls."
+Write-Host "Passed $($script:results.Count) cases. Five simulated deployments. No live calls."

@@ -172,7 +172,7 @@ foreach (var page in pages)
     }
     var breadcrumb = page.Number == 0 ? "" :
         $"""<div class="crumb"><a href="index.html">User manual</a><span>/</span> Chapter {page.Number:00}</div>""";
-    var html = layout.Replace("{{title}}", E(page.Title)).Replace("{{sidebar}}", sidebar)
+    var html = layout.Replace("{{head}}", SearchMetadata.ManualHead(page, release)).Replace("{{sidebar}}", sidebar)
         .Replace("{{type}}", page.Number == 0 ? "overview" : "chapter")
         .Replace("{{heading}}", page.Number == 0 ? hero : breadcrumb)
         .Replace("{{article}}", article.ToString(SaveOptions.DisableFormatting))
@@ -197,7 +197,7 @@ foreach (var path in assets.Values)
 
 const string index = "manual/assets/index.js";
 var manifest = documents.Keys.Concat(assets.Keys).Append(index).ToHashSet(StringComparer.Ordinal);
-if (release != null) manifest.Add("release.json");
+if (release != null) manifest.UnionWith(["release.json", "robots.txt", "sitemap.xml"]);
 var ids = new Dictionary<string, HashSet<string>>();
 foreach (var (name, html) in documents)
 {
@@ -209,13 +209,14 @@ foreach (var (name, html) in documents)
         links.Add((name, WebUtility.HtmlDecode(match.Groups[1].Value)));
 }
 links.AddRange(search.Select(e => ("manual/index.html", e.Url)));
-var origin = new Uri("https://stash-and-bench.github.io/");
+var origin = new Uri(SearchMetadata.Origin);
 foreach (var (from, href) in links)
 {
     var uri = new Uri(new Uri(origin, from), href);
     if (uri.Scheme != "https") throw new InvalidDataException($"Unexpected URL in {from}: {href}");
     if (uri.Host != origin.Host) continue;
     var target = uri.AbsolutePath.TrimStart('/');
+    if (target.Length == 0 || target.EndsWith('/')) target += "index.html";
     if (!manifest.Contains(target) || (uri.Fragment.Length > 1 &&
         (!ids.TryGetValue(target, out var keys) || !keys.Contains(Uri.UnescapeDataString(uri.Fragment[1..])))))
         throw new InvalidDataException($"Broken link in {from}: {href}");
@@ -235,9 +236,13 @@ foreach (var (name, path) in assets) File.Copy(path, Path.Combine(output, name),
 File.WriteAllText(Path.Combine(output, index), "window.manualIndex=" +
     JsonSerializer.Serialize(search, JsonSerializerOptions.Web) + ";\n");
 if (release != null)
+{
+    File.WriteAllText(Path.Combine(output, "sitemap.xml"), SearchMetadata.Sitemap(documents.Keys));
+    File.WriteAllText(Path.Combine(output, "robots.txt"), SearchMetadata.Robots);
     File.WriteAllText(Path.Combine(output, "release.json"),
         JsonSerializer.Serialize(new { tag = release.Tag, commit = release.Commit, sha256 = release.Sha256,
-            analyticsToken = release.AnalyticsToken }) + "\n");
+            siteCommit = release.SiteCommit, analyticsToken = release.AnalyticsToken }) + "\n");
+}
 if (args.Contains("--serve"))
 {
     var builder = WebApplication.CreateBuilder();

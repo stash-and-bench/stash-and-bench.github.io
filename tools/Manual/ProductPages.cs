@@ -17,18 +17,18 @@ static class ProductPages
         if (!terms.StartsWith("# PolyForm Strict License 1.0.0", StringComparison.Ordinal))
             throw new InvalidDataException("Review the changed desktop license before generating the site.");
 
-        void AddPage(string name, string title, string description, string body)
+        void AddPage(string name, string title, string description, string body, string? article = null)
         {
-            var path = name == "home" ? "index.html" : name + "/index.html";
+            var path = article != null ? "guides/" + article + ".html"
+                : name == "home" ? "index.html" : name + "/index.html";
             var html = layout.Replace("{{body}}", body)
                 .Replace("{{statusVersion}}", release == null ? $"v{version} preview" : $"v{version}")
                 .Replace("{{root}}", name == "home" ? "" : "../")
-                .Replace("{{title}}", WebUtility.HtmlEncode(title))
-                .Replace("{{description}}", WebUtility.HtmlEncode(description))
+                .Replace("{{head}}", SearchMetadata.Head(path, title, description, release))
                 .Replace("{{page}}", name)
                 .Replace("{{version}}", version)
                 .Replace("{{repo}}", "https://github.com/stash-and-bench/desktop")
-                .Replace("{{viewer}}", name == "home" ? viewer : "");
+                .Replace("{{viewer}}", name is "home" or "guide" ? viewer : "");
             documents.Add(path, html);
         }
 
@@ -62,8 +62,25 @@ static class ProductPages
             .Replace("{{choices}}", string.Join("\n", gallery.Select((g, i) =>
                 $"""<button type="button" aria-pressed="{(i == 0 ? "true" : "false")}" data-detail="{WebUtility.HtmlEncode(g.Detail)}"><span>{i+1:00}</span>{g.Label}</button>""")))
             .Replace("{{first}}", gallery[0].Detail);
-        AddPage("home", "Stash & Bench · Scale modeling for Windows",
-            "Track scale model kits, tools, paint and maintenance in a local Windows catalog. Explore the app and illustrated user manual.", home);
+        AddPage("home", "Stash & Bench – Free Scale Model Kit Inventory Software",
+            "Organize scale model kits, paints and tools on Windows. Import your Scalemates stash and work offline without an account. Free for noncommercial use.", home);
+
+        var directory = new List<string>();
+        foreach (var guide in Guide.ReadAll(root, pipeline, pictures))
+        {
+            var title = WebUtility.HtmlEncode(guide.Title);
+            var summary = WebUtility.HtmlEncode(guide.Summary);
+            directory.Add(Template("guide-link.html")
+                .Replace("{{url}}", guide.Slug + ".html").Replace("{{thumbnail}}", guide.Thumbnail)
+                .Replace("{{heading}}", title).Replace("{{summary}}", summary));
+            AddPage("guide", guide.Title + " · Stash & Bench", guide.Summary,
+                Template("guide.html").Replace("{{heading}}", title)
+                    .Replace("{{summary}}", summary).Replace("{{article}}", guide.Body), guide.Slug);
+        }
+        AddPage("guides", "Scale Modeling Guides for Kits, Paints and Tools · Stash & Bench",
+            "Follow illustrated Windows guides for organizing kits, importing Scalemates CSV files, tracking paint stock and recording airbrush maintenance.",
+            Template("guides.html").Replace("{{guides}}", string.Join("\n", directory)));
+
         var download = Template("download.html")
             .Replace("{{availability}}", release == null
                 ? Template("pending.html")
@@ -72,7 +89,7 @@ static class ProductPages
             .Replace("{{getZip}}", release == null
                 ? "Once the release is available, download the Windows x64 ZIP."
                 : "Download the Windows x64 ZIP above.");
-        AddPage("download", "Download for Windows · Stash & Bench",
+        AddPage("download", "Download Stash & Bench for Windows x64",
             "Check Windows x64 requirements, license terms and instructions for extracting and running Stash & Bench.", download);
         string Entry(ReleaseEntry item)
         {
@@ -91,10 +108,11 @@ static class ProductPages
         }
         var entries = release?.History ??
             [new ReleaseEntry($"v{version}", null, File.ReadAllText(Path.Combine(root, "releases", $"v{version}.md")))];
-        AddPage("whats-new", "What’s new · Stash & Bench",
+        AddPage("whats-new", "Windows App Release Notes · Stash & Bench",
             "Read the release notes for Stash & Bench, the collection and workshop organizer for scale modelers.",
             Template("whats-new.html").Replace("{{entries}}", string.Join("\n", entries.Select(Entry))));
-        AddPage("license", "License · Stash & Bench", "Read the application license for Stash & Bench.",
+        AddPage("license", "PolyForm Strict License · Stash & Bench",
+            "Read the PolyForm Strict License 1.0.0 for Stash & Bench, the source-available scale model organizer for noncommercial use.",
             $"""<article class="wrap prose terms">{Markdown.ToHtml(terms, pipeline)}</article>""");
     }
 }

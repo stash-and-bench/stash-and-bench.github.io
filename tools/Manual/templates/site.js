@@ -27,6 +27,8 @@ function updateNavigation() {
     const normalize = path => path.replace(/index\.html$/, '');
     if (normalize(link.pathname) === normalize(location.pathname) && link.hash === location.hash) {
       link.setAttribute('aria-current', link.hash ? 'location' : 'page');
+    } else if (document.body.classList.contains('guide') && link.pathname.endsWith('/guides/index.html')) {
+      link.setAttribute('aria-current', 'location');
     } else link.removeAttribute('aria-current');
   }
 }

@@ -1,6 +1,7 @@
 # Shared by the workflow and the offline fixture suite. No credentials are used for public reads.
 $DesktopUrl = 'https://github.com/stash-and-bench/desktop'
 $DesktopApi = 'https://api.github.com/repos/stash-and-bench/desktop'
+$WebsiteMain = 'https://api.github.com/repos/stash-and-bench/stash-and-bench.github.io/git/ref/heads/main'
 $StableTag = '\Av(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)\z'
 
 function Get-TagVersion([string]$Tag) {
@@ -25,7 +26,8 @@ function Get-LiveReceipt {
     $receipt = Get-PublicJson "https://stash-and-bench.github.io/release.json?check=$([guid]::NewGuid())" -AllowMissing
     if ($null -ne $receipt) {
         $null = Get-TagVersion $receipt.tag
-        if ($receipt.commit -cnotmatch '\A[0-9a-f]{40}\z' -or $receipt.sha256 -cnotmatch '\A[0-9a-f]{64}\z') {
+        if (($null -ne $receipt.siteCommit -and $receipt.siteCommit -cnotmatch '\A[0-9a-f]{40}\z') -or
+            $receipt.commit -cnotmatch '\A[0-9a-f]{40}\z' -or $receipt.sha256 -cnotmatch '\A[0-9a-f]{64}\z') {
             throw 'Invalid deployed release receipt.'
         }
     }
@@ -54,11 +56,17 @@ function Resolve-ReleaseCommit([string]$Tag) {
     throw 'The tag does not resolve to a commit.'
 }
 
-function Get-ReleasePlan([string]$Tag, [string]$AnalyticsToken = '') {
+function Get-ReleasePlan([string]$Tag, [string]$AnalyticsToken = '', [string]$SiteCommit = $env:GITHUB_SHA) {
     $version = Get-TagVersion $Tag
     if ($AnalyticsToken -and $AnalyticsToken -cnotmatch '\A[0-9a-fA-F]{32}\z') {
         throw 'Expected the 32-character Cloudflare Web Analytics site token.'
     }
+    # Recheck the website revision both before building and after any deployment approval wait.
+    if ($SiteCommit -cnotmatch '\A[0-9a-f]{40}\z') { throw 'Expected the website commit SHA.' }
+    $main = Get-PublicJson $WebsiteMain
+    if ($main.ref -cne 'refs/heads/main' -or $main.object.type -cne 'commit' -or
+        $main.object.sha -cnotmatch '\A[0-9a-f]{40}\z') { throw 'Invalid website main reference.' }
+    if ($main.object.sha -cne $SiteCommit) { return @{ skip = 'Website main has changed' } }
     $repo = Get-PublicJson $DesktopApi
     if ($repo.full_name -cne 'stash-and-bench/desktop' -or $repo.visibility -cne 'public' -or $repo.private -ne $false) {
         throw 'The desktop source is not public.'
@@ -90,8 +98,10 @@ function Get-ReleasePlan([string]$Tag, [string]$AnalyticsToken = '') {
     $sha256 = $assets[0].digest.Substring(7)
     if ($live.tag -ceq $Tag) {
         if ($live.sha256 -cne $sha256 -or $live.commit -cne $commit) { throw 'Published tag or package changed. Investigate before proceeding.' }
-        # A legacy receipt without a token is equivalent to analytics being disabled.
-        if ([string]$live.analyticsToken -ceq $AnalyticsToken) { return @{ skip = 'Already deployed' } }
+        # A receipt from before siteCommit was introduced needs one rebuild.
+        if ($live.siteCommit -ceq $SiteCommit -and [string]$live.analyticsToken -ceq $AnalyticsToken) {
+            return @{ skip = 'Already deployed' }
+        }
     }
 
     $stable[0] = $release
@@ -101,7 +111,7 @@ function Get-ReleasePlan([string]$Tag, [string]$AnalyticsToken = '') {
     $plan = [ordered]@{
         tag = $Tag; commit = $commit; asset = $name; url = $url; sha256 = $sha256
         size = $assets[0].size; id = $release.id; assetId = $assets[0].id; history = $history
-        analyticsToken = $AnalyticsToken
+        siteCommit = $SiteCommit; analyticsToken = $AnalyticsToken
     }
     $bytes = [Text.Encoding]::UTF8.GetBytes(($plan | ConvertTo-Json -Depth 6 -Compress))
     $plan.fingerprint = [Convert]::ToHexString([Security.Cryptography.SHA256]::HashData($bytes)).ToLowerInvariant()
@@ -187,19 +197,29 @@ function New-ReleaseSite($Plan, [string]$Work, [string]$Output) {
     [IO.File]::WriteAllText($json, ($Plan | ConvertTo-Json -Depth 6))
     dotnet run --no-build --project "$PSScriptRoot/Manual" -c Release -- $desktop "--release=$json" "--output=$Output" | Out-Host
     if ($LASTEXITCODE) { throw 'Static site validation or generation failed.' }
+    Test-ReleaseOutput $Plan $Output
+}
+
+function Test-ReleaseOutput($Plan, [string]$Output) {
     $receipt = Get-Content -LiteralPath "$Output/release.json" -Raw | ConvertFrom-Json
     if ($receipt.tag -cne $Plan.tag -or $receipt.commit -cne $Plan.commit -or $receipt.sha256 -cne $Plan.sha256 -or
-        [string]$receipt.analyticsToken -cne [string]$Plan.analyticsToken) {
+        $receipt.siteCommit -cne $Plan.siteCommit -or [string]$receipt.analyticsToken -cne [string]$Plan.analyticsToken) {
         throw 'Generated receipt differs from the reviewed inputs.'
     }
-    $files = @(Get-ChildItem -LiteralPath $Output -File -Force -Recurse)
-    if ($files.Count -ne 59 -or ($files.Name -notmatch '\.(html|ico|png|css|js)$' | Where-Object { $_ -cne 'release.json' })) {
+    $paths = @(Get-ChildItem -LiteralPath $Output -File -Force -Recurse | ForEach-Object {
+        [IO.Path]::GetRelativePath($Output, $_.FullName).Replace('\', '/')
+    })
+    # Only the three named metadata files may fall outside the static asset types.
+    $metadata = @($paths -cnotmatch '\.(html|ico|png|css|js)$')
+    if ($paths.Count -ne 67 -or @($paths -cmatch '\.html$').Count -ne 21 -or
+        $metadata.Count -ne 3 -or (Compare-Object @('release.json','robots.txt','sitemap.xml') $metadata -CaseSensitive)) {
         throw 'Unexpected public output.'
     }
 }
 
-function Confirm-ReleasePlan([string]$Tag, [string]$Fingerprint, [string]$AnalyticsToken = '') {
-    $current = Get-ReleasePlan $Tag $AnalyticsToken
+function Confirm-ReleasePlan([string]$Tag, [string]$Fingerprint, [string]$AnalyticsToken = '',
+    [string]$SiteCommit = $env:GITHUB_SHA) {
+    $current = Get-ReleasePlan $Tag $AnalyticsToken $SiteCommit
     if ($current.skip) {
         Write-Host $current.skip
         return $false

@@ -108,7 +108,7 @@ jobs:
           . ./tools/Release.ps1
           for ($i = 0; $i -lt 30; $i++) {
               $live = Get-LiveReceipt
-              if ($live.tag -ceq $env:RELEASE_TAG -and
+              if ($live.tag -ceq $env:RELEASE_TAG -and $live.siteCommit -ceq $env:GITHUB_SHA -and
                   [string]$live.analyticsToken -ceq [string]$env:CLOUDFLARE_WEB_ANALYTICS_TOKEN) { exit 0 }
               Start-Sleep -Seconds 5
           }
