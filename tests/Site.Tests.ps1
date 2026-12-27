@@ -31,6 +31,9 @@ function Test-RenderedPages([string]$Folder, [switch]$Preview) {
     $urls = foreach ($page in $pages) {
         $path = [IO.Path]::GetRelativePath($Folder, $page.FullName).Replace('\', '/')
         $html = [IO.File]::ReadAllText($page.FullName)
+        $footer = [regex]::Match($html, '(?s)<footer>(.*?)</footer>').Groups[1].Value
+        Assert-Site ($footer.Contains('href="' + $DesktopUrl + '/issues/new?template=bug_report.yml">Report a bug</a>')) "Missing bug report form in $path"
+        Assert-Site ($footer.Contains('href="' + $DesktopUrl + '/issues/new?template=feature_request.yml">Request a feature</a>')) "Missing feature request form in $path"
         $head = [regex]::Match($html,'(?s)<head>(.*?)</head>').Groups[1].Value
         $title = [regex]::Matches($head, '<title>([^<]+)</title>')
         $description = [regex]::Matches($head, '<meta name="description" content="([^"]+)">')

@@ -5,11 +5,10 @@ using Markdig;
 static class ProductPages
 {
     public static void Add(Dictionary<string, string> documents, string root, string desktop,
-        string templates, string viewer, string analytics, IReadOnlyList<Page> manual, SiteRelease? release)
+        string templates, string viewer, string siteLayout, IReadOnlyList<Page> manual, SiteRelease? release)
     {
         string Template(string name) => File.ReadAllText(Path.Combine(templates, name));
-        var layout = Template("site.html").Replace("{{icons}}", Template("icons.svg"))
-            .Replace("{{analytics}}", analytics);
+        var layout = siteLayout.Replace("{{icons}}", Template("icons.svg"));
         var pipeline = new MarkdownPipelineBuilder().DisableHtml().Build();
 
         string version = release?.Tag[1..] ?? SiteRelease.DraftVersion;
@@ -27,7 +26,6 @@ static class ProductPages
                 .Replace("{{head}}", SearchMetadata.Head(path, title, description, release))
                 .Replace("{{page}}", name)
                 .Replace("{{version}}", version)
-                .Replace("{{repo}}", "https://github.com/stash-and-bench/desktop")
                 .Replace("{{viewer}}", name is "home" or "guide" ? viewer : "");
             documents.Add(path, html);
         }

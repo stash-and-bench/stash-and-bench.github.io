@@ -52,8 +52,13 @@ var viewer = File.ReadAllText(Path.Combine(templates, "viewer.html"));
 var analytics = release?.AnalyticsToken is { Length: > 0 } token
     ? File.ReadAllText(Path.Combine(templates, "analytics.html")).Replace("{{token}}", token)
     : "";
-var layout = File.ReadAllText(Path.Combine(templates, "layout.html")).Replace("{{viewer}}", viewer)
-    .Replace("{{analytics}}", analytics)
+var feedback = File.ReadAllText(Path.Combine(templates, "feedback.html"));
+string Layout(string name) => File.ReadAllText(Path.Combine(templates, name))
+    .Replace("{{feedback}}", feedback)
+    .Replace("{{repo}}", "https://github.com/stash-and-bench/desktop")
+    .Replace("{{analytics}}", analytics);
+
+var layout = Layout("layout.html").Replace("{{viewer}}", viewer)
     .Replace("{{manualVersion}}", release == null ? $"v{version} preview" : $"v{version}");
 var search = new List<Entry>();
 var images = new HashSet<string>(StringComparer.Ordinal);
@@ -184,7 +189,7 @@ foreach (var page in pages)
 if (images.Count != 35) throw new InvalidDataException("Expected 35 illustrated manual screenshots.");
 if (!search.Any(e => e.Chapter == 8 && e.Url == "backup-and-restore.html#restore-a-backup"))
     throw new InvalidDataException("The restore instructions are no longer reachable at their published anchor.");
-ProductPages.Add(documents, root, desktop, templates, viewer, analytics, pages, release);
+ProductPages.Add(documents, root, desktop, templates, viewer, Layout("site.html"), pages, release);
 var assets = new Dictionary<string, string>
 {
     ["manual/assets/app-icon.ico"] = Path.Combine(desktop, "src/StashAndBench.Desktop/Assets/app-icon.ico")

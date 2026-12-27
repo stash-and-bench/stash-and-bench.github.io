@@ -53,6 +53,7 @@ The published product pages, guides and manual use [Cloudflare Web Analytics](ht
 ## Edit the product pages
 
 - The shared product navigation and footer live in `tools/Manual/templates/site.html`. Edit `home.html`, `download.html`, `whats-new.html`, `icons.svg`, `site.css` and `site.js` in that folder. All paths are relative so the offline copy works.
+- `tools/Manual/templates/feedback.html` supplies both GitHub issue links in the product, guide and manual footers. Keep the template filenames in sync with `.github/ISSUE_TEMPLATE/` in the desktop repository.
 - `ProductPages.cs` reads gallery image descriptions and dimensions from the generated manual. Select only reviewed images. The product gallery and manual share the `viewer` templates, styles and script.
 - A local build uses [the draft notes](releases/v1.0.0.md) and marks Download as pending. Use this text as the first release body. Live builds read the stable release history from GitHub. The license comes from the tagged desktop `LICENSE`.
 - Review the desktop repository, issue links and release notes as an outside visitor at launch. Check the ZIP and SHA-256 independently before relying on the published link.
