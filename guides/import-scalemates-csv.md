@@ -32,6 +32,6 @@ Select **Import validated rows**. Review **Imported**, **Already imported** and 
 
 An interrupted import keeps the kits it already saved. Reselect the corrected CSV so the app reads the new contents, then validate again. Finally, open **Kits** and search for a familiar manufacturer code to check the result.
 
-If a row says **1/24** and your catalog has only **1:24**, the kit uses **1:24**. If both spellings exist, the importer uses the exact match. You can [merge the two spellings](../manual/summary-and-lookups.html#enter-and-understand-scales) later without combining any kits.
+If a row says **1/24** and your catalog has only **1:24**, the kit uses **1:24** even if that scale is inactive. If both spellings exist, the importer uses the exact match. Once the import finishes, you can [merge the two spellings](../manual/summary-and-lookups.html#enter-and-understand-scales) without combining any kits.
 
 The [import reference](../manual/import-and-export.html#scalemates-field-mapping) shows where each value ends up, including shelf and box details in the memo.
