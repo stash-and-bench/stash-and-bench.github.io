@@ -211,7 +211,11 @@ function Test-ReleaseOutput($Plan, [string]$Output) {
     })
     # Only the three named metadata files may fall outside the static asset types.
     $metadata = @($paths -cnotmatch '\.(html|ico|png|css|js)$')
-    if ($paths.Count -ne 67 -or @($paths -cmatch '\.html$').Count -ne 21 -or
+    # The original manual has 35 screenshots. The unified Workshop manual has 40.
+    $screenshots = @($paths -cmatch '^manual/images/[a-z0-9-]+\.png$')
+    $expectedScreenshots = if ($paths -ccontains 'manual/images/inventory.png') { 40 } else { 35 }
+    if ($screenshots.Count -ne $expectedScreenshots -or $paths.Count -ne (32 + $expectedScreenshots) -or
+        @($paths -cmatch '\.html$').Count -ne 21 -or
         $metadata.Count -ne 3 -or (Compare-Object @('release.json','robots.txt','sitemap.xml') $metadata -CaseSensitive)) {
         throw 'Unexpected public output.'
     }

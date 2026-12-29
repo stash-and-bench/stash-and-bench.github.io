@@ -6,7 +6,7 @@ Log a cleaning, record which parts you replaced and set a next service date that
 
 If you have two airbrushes of the same model, name them by use or nozzle size. For example, *Primer brush* and *Detail brush* can each have their own service history. A single tool with a quantity of two would share one schedule.
 
-Open **Workshop**, choose **Tools** and select **Add tool**. Enter the name, choose a category and set **Quantity** to 1. Check the status and condition, enable **Track maintenance** and save the tool. For a brush already in your catalog, enable tracking under **Edit tool**.
+Under **Workshop**, open **Inventory**, choose **Tools** and select **Add tool**. Enter the name, choose a category and enable **Track maintenance**. Expand **Product details and condition** to check that **Quantity** is 1 and review the status and condition. Select **Save**. For a brush already in your catalog, enable tracking under **Edit tool**.
 
 ## Log the last job
 
