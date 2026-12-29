@@ -23,6 +23,8 @@ In **Kits**, enter the box number in **Search kits**. For a wider search, try ju
 
 Check the status of each match. A **Wishlist** entry can look much like a kit you already own. If the results look incomplete, use **Clear all** and try the code again. This keeps your sort order.
 
+If the scale filter lists both **1/24** and **1:24**, open **Collection → Lookups → Scales**. Turn on **Show inactive** if needed. Select **1:24** to keep it. If it is inactive, choose **Reactivate** first. Choose **Merge 1/24 into 1:24** and check the kit count before confirming. [Merging scales](../manual/summary-and-lookups.html#enter-and-understand-scales) keeps every kit, including those in Trash.
+
 ## Keep the record useful during a build
 
 Open the kit, choose **Edit**, change the status to **Started** and select **Save Changes**. When you put a build aside, choose **On Hold** and leave a short memo about the next job, such as “Mask the canopy before primer.”
