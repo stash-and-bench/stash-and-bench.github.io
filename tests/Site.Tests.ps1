@@ -24,6 +24,9 @@ function Assert-Site($Condition, [string]$Message) { if (!$Condition) { throw $M
 function Test-RenderedPages([string]$Folder, [switch]$Preview) {
     $pages = @(Get-ChildItem -LiteralPath $Folder -Recurse -Filter '*.html' -File)
     Assert-Site ($pages.Count -eq 21) 'Expected 21 pages.'
+    $expected = (Get-ChildItem -LiteralPath "$Desktop/docs/UserManual/images" -File -Filter '*.png').Name
+    $actual = (Get-ChildItem -LiteralPath "$Folder/manual/images" -File -Filter '*.png').Name
+    Assert-Site (!(Compare-Object $expected $actual -CaseSensitive)) 'Published screenshots differ from the manual.'
     $titles = [Collections.Generic.HashSet[string]]::new()
     $descriptions = [Collections.Generic.HashSet[string]]::new()
     $directory = [IO.File]::ReadAllText("$Folder/guides/index.html")

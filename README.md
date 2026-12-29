@@ -81,7 +81,7 @@ dotnet build tools/Manual -c Release
 ./tests/Site.Tests.ps1 -Destination (Join-Path $env:TEMP ([guid]::NewGuid().ToString()))
 ```
 
-- Confirm the build reports 21 pages, 35 screenshots, and no missing targets, duplicate IDs or broken fragments. Check external attribution links separately.
+- Confirm the build reports 21 pages and all 40 screenshots for the Workshop manual (35 for v1.0.0). Check for missing targets, duplicate IDs and broken fragments. Check external attribution links separately.
 - Switch between Kits and Tools, then navigate all six screenshots with the arrow keys or buttons. Check the mobile menu and FAQ. Follow the links between the homepage, Download, License, What’s new, Guides and the manual. At wide and narrow widths, open each guide, enlarge a screenshot and follow the manual and Download links. Check that a private build offers no downloadable ZIP.
 - Press `/` or `Ctrl+K` (`⌘K` on macOS). Search for “restore a backup” and press Enter. Chapter 8 should open directly at [Restore a backup](http://127.0.0.1:4173/manual/backup-and-restore.html#restore-a-backup), with the replacement warning visible. Also search for a phrase from the body, try the arrow keys and check an empty result.
 - Tab to a screenshot and press Enter or Space. Use `+`, `-`, `0`, `F` and the arrows to zoom, show actual size, fit and pan. Escape should return focus and the previous reading position.
@@ -95,7 +95,7 @@ The website receives only a tag from `stash-and-bench/desktop`. A release publis
 
 ### One-time setup after owner approval
 
-1. Check the exact desktop tag includes the reviewed manual, 35 screenshots, real icon, settings and license. The ZIP must be built at that commit. Use an immutable stable release with a `vX.Y.Z` tag and a body containing the reviewed Markdown notes. Keep images in the manual and use absolute HTTPS links in the notes.
+1. Check the exact desktop tag includes the reviewed manual, all referenced screenshots, real icon, settings and license. The ZIP must be built at that commit. Use an immutable stable release with a `vX.Y.Z` tag and a body containing the reviewed Markdown notes. Keep images in the manual and use absolute HTTPS links in the notes.
 2. Install both reviewed workflows on the respective `main` branches before releasing. Make the repositories public only with explicit approval. In the website repository select **Settings → Pages → GitHub Actions**. Allow the pinned GitHub actions. Restrict deployment to `main` in the `github-pages` environment. Configure required reviewers if desired.
 3. In the desktop repository only, set the Actions secret `SITE_ACTIONS_TOKEN` to an expiring fine-grained token restricted to the website repository with **Actions: Read and write** plus the automatic metadata permission. Check organization approval. Never pass the secret as a workflow input. The website requires no desktop credentials. The build job reads site contents. Only the deployment job has Pages and OIDC write permissions.
 4. Verify the release is public, the ZIP and its checksum are uploaded, and the exact asset is named like `StashAndBench-1.0.0-win-x64.zip`. Compare the uploaded digest with the independently recorded candidate checksum. Verify the tag, package and notes together before announcing the release.

@@ -49,7 +49,7 @@ static class ProductPages
         {
             ("summary", "Summary", "See your builds by status, scale and kit type. Select a count to open the matching kits."),
             ("kit-details", "Kit details", "Keep the kit number, purchase price and build notes beside the collection list."),
-            ("consumables", "Consumables", "Check a paint’s stock level, expiry date and storage location before opening the next kit."),
+            ("consumables", "Materials", "Check a paint’s stock level, expiry date and storage location before opening the next kit."),
             ("maintenance-due", "Maintenance due", "Find overdue tools and see what needs attention today or in the next 30 days."),
             ("import-validation", "Scalemates import", "Check a My stash CSV for missing links and invalid rows before adding kits."),
             ("backup", "Backup", "Check which catalog is open and choose where to save a restorable copy.")

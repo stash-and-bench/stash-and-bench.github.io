@@ -186,7 +186,10 @@ foreach (var page in pages)
     documents.Add("manual/" + page.Url, html);
 }
 
-if (images.Count != 35) throw new InvalidDataException("Expected 35 illustrated manual screenshots.");
+var suppliedImages = Directory.EnumerateFiles(Path.Combine(source, "images"), "*.png")
+    .Select(file => "images/" + Path.GetFileName(file));
+if (!images.SetEquals(suppliedImages))
+    throw new InvalidDataException("The illustrated manual must reference every supplied screenshot.");
 if (!search.Any(e => e.Chapter == 8 && e.Url == "backup-and-restore.html#restore-a-backup"))
     throw new InvalidDataException("The restore instructions are no longer reachable at their published anchor.");
 ProductPages.Add(documents, root, desktop, templates, viewer, Layout("site.html"), pages, release);
